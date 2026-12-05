@@ -49,9 +49,9 @@ import urllib.request
 from datetime import datetime, timezone
 from urllib.parse import urlparse
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+BASE_DIR = os.environ.get("RENDER_DISK_PATH", os.path.dirname(os.path.abspath(__file__)))
 DB_PATH = os.path.join(BASE_DIR, "care_os.sqlite3")
-STATIC_FILE = os.path.join(BASE_DIR, "index.html")
+STATIC_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "index.html")
 
 
 # ── Optional AI configuration ─────────────────────────────────
@@ -59,7 +59,7 @@ STATIC_FILE = os.path.join(BASE_DIR, "index.html")
 # provider key enables free-form answers, Gemini speech and report reading.
 def load_env():
     """Load a simple .env file if present. Existing environment wins."""
-    env_path = os.path.join(BASE_DIR, ".env")
+    env_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
     if not os.path.exists(env_path):
         return
     with open(env_path, "r", encoding="utf-8") as fh:
