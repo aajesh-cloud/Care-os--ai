@@ -1075,6 +1075,10 @@ class CareOSRequestHandler(http.server.SimpleHTTPRequestHandler):
 
 
 def run():
+    print(f"[DEBUG] RENDER_DISK_PATH={os.environ.get('RENDER_DISK_PATH')}")
+    print(f"[DEBUG] DB_PATH={DB_PATH}")
+    print(f"[DEBUG] BASE_DIR={BASE_DIR}")
+    print(f"[DEBUG] PORT={PORT}")
     init_db()
     server = http.server.ThreadingHTTPServer(("0.0.0.0", PORT), CareOSRequestHandler)
     print("=" * 64)
