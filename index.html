@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CARE OS AI — Hospital Management System</title>
+<script>
+  // Apply the saved appearance before first paint so the workspace never
+  // flashes light-on-dark. CARE OS opens in the Overview navy theme by default.
+  try {
+    var savedTheme = localStorage.getItem('careos-theme');
+    document.documentElement.setAttribute('data-theme', savedTheme === 'light' ? 'light' : 'dark');
+  } catch (e) {}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+<link rel="stylesheet" href="assets/styles.css">
+<link rel="stylesheet" href="assets/hmedical.css">
+  <link rel="icon" type="image/svg+xml" href="assets/mrdoc-health-logo.svg">
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     ADMIN SIGN IN
+═══════════════════════════════════════════ -->
+<div class="auth-screen" id="auth-screen" role="dialog" aria-modal="true" aria-labelledby="auth-card-title">
+  <div class="auth-blob b1" aria-hidden="true"></div>
+  <div class="auth-blob b2" aria-hidden="true"></div>
+  <div class="auth-blob b3" aria-hidden="true"></div>
+
+  <div class="auth-shell">
+    <section class="auth-visual">
+      <div class="auth-quote">
+        <span class="qmark" aria-hidden="true">“</span>
+        <div class="qtext">Putting people first in every healthcare moment</div>
+      </div>
+      <img class="auth-visual-img" src="assets/mr_doc_character.png" alt="Mr.Care, the CARE OS clinical copilot">
+      <div class="auth-tag"><span class="dot"></span>Mr.Care · copilot online</div>
+    </section>
+
+    <section class="auth-pane">
+      <div class="auth-pane-inner" id="auth-pane-inner">
+        <h1 class="auth-welcome" id="auth-card-title">Welcome Back!</h1>
+        <p class="auth-sub">Enter your email and password.</p>
+
+        <form id="auth-form" onsubmit="handleLogin(event)" autocomplete="on" novalidate>
+          <div class="auth-pill" id="auth-email-wrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 7 9 6 9-6"/></svg>
+            <input id="auth-email" type="email" name="email" placeholder="Enter Email Id"
+                   autocomplete="username" spellcheck="false" required>
+          </div>
+
+          <div class="auth-pill" id="auth-password-wrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            <input id="auth-password" type="password" name="password" placeholder="Enter Password"
+                   autocomplete="current-password" required>
+            <button class="auth-eye" type="button" id="auth-eye" onclick="togglePasswordVisibility()" aria-label="Show password">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+
+          <div class="auth-forgot-row">
+            <button type="button" onclick="authHelp('forgot')">Forget Password?</button>
+          </div>
+
+          <button class="auth-login" id="auth-submit" type="submit">
+            <span id="auth-submit-label">Login</span>
+          </button>
+
+          <div class="auth-error" id="auth-error" role="alert">
+            <span aria-hidden="true">⚠</span><span id="auth-error-text"></span>
+          </div>
+
+          <div class="auth-or">OR</div>
+
+          <div class="auth-social">
+            <button type="button" onclick="authHelp('google')">
+              <svg width="16" height="16" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+              Google
+            </button>
+            <button type="button" onclick="authHelp('facebook')">
+              <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877F2"/><path fill="#fff" d="M15.6 12.6h-2.3V21h-3v-8.4H8.5V9.9h1.8V8.3c0-2 1.2-3.3 3.2-3.3.9 0 1.8.1 1.8.1v2.2h-1.1c-1 0-1.4.6-1.4 1.3v1.3h2.6l-.4 2.7z"/></svg>
+              Facebook
+            </button>
+          </div>
+
+          <div class="auth-help" id="auth-provider-note" role="status"></div>
+
+          <div class="auth-register">
+            Don't have account? <button type="button" onclick="authHelp('register')">Register Now</button>
+          </div>
+        </form>
+
+        <div class="auth-demo">
+          Administrator — <b>srinithcm@gmail.com</b> · <b>7800</b>
+          <button type="button" onclick="fillDemoCredentials()">Use these</button>
+        </div>
+        <div class="auth-lock">🔒 Your session stays on this device until you log out.</div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div id="app">
+<!-- ═══════════════════════════════════════════
+     SIDEBAR
+═══════════════════════════════════════════ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <img class="logo-icon" src="assets/mrdoc-health-logo.svg" alt="CARE OS Health" width="38" height="38">
+    <div class="logo-text">CARE OS AI<span>Hospital Management</span></div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-indicator" id="nav-indicator" aria-hidden="true"></div>
+    <div class="nav-section">Main Menu</div>
+    <div class="nav-item active" data-page="dashboard" onclick="navTo('dashboard',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      Dashboard
+    </div>
+    <div class="nav-item" data-page="overview" onclick="navTo('overview',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.5-9-9.5C1.5 7.7 4.4 4.5 7.8 4.5c2 0 3.4 1.1 4.2 2.3.8-1.2 2.2-2.3 4.2-2.3 3.4 0 6.3 3.2 4.8 7-2 5-9 9.5-9 9.5z"/></svg>
+      Overview
+    </div>
+    <div class="nav-item" data-page="appointments" onclick="navTo('appointments',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Appointments
+      <span class="nav-badge">128</span>
+    </div>
+    <div class="nav-item" data-page="patients" onclick="navTo('patients',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Patients
+    </div>
+    <div class="nav-item" data-page="doctors" onclick="navTo('doctors',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/><path d="M6 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M9 12.5v3l1.5 1.5L12 15l1.5 2 1.5-1.5v-3"/></svg>
+      Doctors
+    </div>
+    <div class="nav-item" data-page="departments" onclick="navTo('departments',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Departments
+    </div>
+    <div class="nav-section">Operations</div>
+    <div class="nav-item" data-page="allotments" onclick="navTo('allotments',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/></svg>
+      Room Allotment
+      <span class="nav-badge" id="allotment-badge" style="background:var(--teal)">4</span>
+    </div>
+    <div class="nav-item" data-page="schedule" onclick="navTo('schedule',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Doctors' Schedule
+    </div>
+    <div class="nav-item" data-page="billing" onclick="navTo('billing',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+      Billing & Payments
+    </div>
+    <div class="nav-item" data-page="inventory" onclick="navTo('inventory',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+      Pharmacy / Inventory
+    </div>
+    <div class="nav-section">Communication</div>
+    <div class="nav-item" data-page="messages" onclick="navTo('messages',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      Messages
+      <span class="nav-badge">3</span>
+    </div>
+    <div class="nav-item" data-page="ai-assistant" onclick="navTo('ai-assistant',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+      AI Assistant · Mr.Care
+      <span class="nav-badge" style="background:linear-gradient(135deg,#1D5B8C,#4F9AD0)">AI</span>
+    </div>
+    <div class="nav-section">Emergency</div>
+    <div class="nav-item nav-item-emergency" data-page="emergency" onclick="navTo('emergency',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      Emergency
+    </div>
+  </nav>
+  <div class="sidebar-promo">
+    <div class="sidebar-promo-badge"><span class="dot"></span>Mr.Care Online</div>
+    <div class="sidebar-promo-title">Mr.Care AI Assistant</div>
+    <div class="sidebar-promo-sub">Animated doctor, voice &amp; live hospital records</div>
+    <button type="button" class="sidebar-promo-btn" onclick="navTo('ai-assistant',null)">Talk to Mr.Care</button>
+  </div>
+  <div class="sidebar-footer">
+    <div class="sidebar-user">
+      <div class="sidebar-user-ava">AD</div>
+      <div class="sidebar-user-info">
+        <div class="sidebar-user-name">Admin User</div>
+        <div class="sidebar-user-role">Hospital Administrator</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ═══════════════════════════════════════════
+     MAIN
+═══════════════════════════════════════════ -->
+<main class="main">
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <button class="icon-btn" id="menuBtn" onclick="toggleSidebar()" aria-label="Collapse menu">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <div class="topbar-search">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="topbar-search" placeholder="Search patients, doctors, invoices, medicines..." autocomplete="off" oninput="runSearch(this.value)" onfocus="runSearch(this.value)">
+      <span class="search-kbd">⌘ K</span>
+      <div class="search-results" id="search-results"></div>
+    </div>
+    <div class="topbar-actions">
+      <button class="theme-btn" id="theme-toggle-btn" onclick="toggleTheme()" title="Toggle dark mode" aria-label="Toggle theme">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <button class="icon-btn" title="Messages" onclick="navTo('messages',null)">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+      </button>
+      <button class="icon-btn" id="notif-btn" title="Notifications" onclick="openNotificationsModal()">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="notif-dot" id="notif-dot" hidden></span>
+        <span class="notif-count" id="notif-count" hidden>0</span>
+      </button>
+      <button class="icon-btn" title="Settings" onclick="openSettingsModal()">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+      <div class="user-menu-wrap">
+        <button class="user-menu" id="user-menu-btn" onclick="toggleUserMenu(event)" aria-haspopup="menu" aria-expanded="false">
+          <div class="user-ava">AD</div>
+          <div class="user-info">
+            <div class="name">Admin User</div>
+            <div class="role">Administrator</div>
+          </div>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="user-dropdown" id="user-dropdown" role="menu">
+          <div class="user-dropdown-head">
+            <div class="ava ava-sm">AD</div>
+            <div>
+              <div class="user-dropdown-name">Srinith</div>
+              <div class="user-dropdown-mail">srinithcm@gmail.com</div>
+            </div>
+          </div>
+          <button class="user-menu-item" onclick="closeUserMenu();openSettingsModal()">Account settings</button>
+          <button class="user-menu-item" onclick="closeUserMenu();toggleTheme()">Switch appearance</button>
+          <button class="user-menu-item" onclick="closeUserMenu();openNotificationsModal()">Notifications</button>
+          <div class="user-dropdown-sep"></div>
+          <button class="user-menu-item danger" onclick="signOut()">Log out</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Emergency notification banner (top-left) -->
+  <div class="emergency-banner" id="emergency-banner" role="status" aria-live="polite"></div>
+
+  <div class="content">
+
+    <!-- ══════════════════════════════
+         PAGE: DASHBOARD
+    ══════════════════════════════ -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Dashboard</div>
+          <div class="page-sub">Plan, coordinate and deliver every clinical moment with ease</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-primary" onclick="openModal('add-appt-modal')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add Appointment
+          </button>
+          <button class="btn btn-secondary" onclick="openModal('add-allotment-modal')">
+            Allot Bed
+          </button>
+        </div>
+      </div>
+
+      <!-- Stat Cards (Video-matched: Card 1 featured teal glass + Cards 2-4 frosted white glass) -->
+      <div class="stat-cards">
+        <div class="stat-card stat-featured clickable" onclick="navTo('billing',null)">
+          <div class="stat-card-top">
+            <span class="stat-card-title">Collected Revenue</span>
+            <span class="stat-arrow" aria-hidden="true">↗</span>
+          </div>
+          <div class="stat-info">
+            <div class="value" id="dash-revenue">—</div>
+            <div class="stat-trend">
+              <span class="stat-pill">↑ Live</span>
+              <span class="change" id="dash-revenue-sub">Across all invoices</span>
+            </div>
+          </div>
+        </div>
+        <div class="stat-card clickable" onclick="navTo('patients',null)">
+          <div class="stat-card-top">
+            <span class="stat-card-title">Patients on File</span>
+            <span class="stat-arrow" aria-hidden="true">↗</span>
+          </div>
+          <div class="stat-info">
+            <div class="value" id="dash-patients">—</div>
+            <div class="stat-trend">
+              <span class="stat-pill">Active</span>
+              <span class="change up" id="dash-patients-sub">—</span>
+            </div>
+          </div>
+        </div>
+        <div class="stat-card clickable" onclick="navTo('appointments',null)">
+          <div class="stat-card-top">
+            <span class="stat-card-title">Appointments</span>
+            <span class="stat-arrow" aria-hidden="true">↗</span>
+          </div>
+          <div class="stat-info">
+            <div class="value" id="dash-appts">—</div>
+            <div class="stat-trend">
+              <span class="stat-pill">Queue</span>
+              <span class="change up" id="dash-appts-sub">—</span>
+            </div>
+          </div>
+        </div>
+        <div class="stat-card clickable" onclick="navTo('allotments',null)">
+          <div class="stat-card-top">
+            <span class="stat-card-title">Beds Occupied</span>
+            <span class="stat-arrow" aria-hidden="true">↗</span>
+          </div>
+          <div class="stat-info">
+            <div class="value" id="dash-beds">—</div>
+            <div class="stat-trend">
+              <span class="stat-pill">Wards</span>
+              <span class="change down" id="dash-beds-sub">—</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <div class="dash-left">
+          <!-- Charts Row -->
+          <div class="charts-row">
+            <div class="chart-card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Patient Analytics</div>
+                  <div class="card-subtitle">By age group · live patient records</div>
+                </div>
+                <button class="btn btn-secondary btn-sm" onclick="navTo('patients',null)">Patients ↗</button>
+              </div>
+              <canvas id="patientChart"></canvas>
+            </div>
+            <div class="chart-card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Revenue Over Time</div>
+                  <div class="card-subtitle">Billed vs collected (₹)</div>
+                </div>
+                <div class="tabs" style="margin-bottom:0">
+                  <button class="tab active" onclick="switchRevenueTab(this,'week')">Week</button>
+                  <button class="tab" onclick="switchRevenueTab(this,'month')">Month</button>
+                  <button class="tab" onclick="switchRevenueTab(this,'year')">Year</button>
+                </div>
+              </div>
+              <canvas id="revenueChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Bento Trio Row (Matches video lower cards: Team Collaboration, Progress Ring, Checklist/Activity) -->
+          <div class="bento-trio">
+            <div class="chart-card">
+              <div class="card-header">
+                <div class="card-title">Doctors on Duty</div>
+                <button class="btn btn-secondary btn-sm" onclick="navTo('schedule',null)">+ Schedule</button>
+              </div>
+              <div id="dash-sched-list"></div>
+            </div>
+
+            <div class="chart-card">
+              <div class="card-header">
+                <div class="card-title">Department Mix</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:auto 0">
+                <div class="donut-wrap">
+                  <canvas id="deptChart" style="max-height:154px;max-width:154px"></canvas>
+                  <div class="donut-center">
+                    <div class="donut-center-val" id="dash-dept-total">100%</div>
+                    <div class="donut-center-lbl">Active Care</div>
+                  </div>
+                </div>
+                <div id="deptLegend" style="display:flex;flex-direction:column;gap:8px;font-size:12px;flex:1;min-width:120px"></div>
+              </div>
+            </div>
+
+            <div class="card" style="padding:20px">
+              <div class="card-header" style="margin-bottom:12px;padding:0">
+                <div class="card-title">Ward Activity</div>
+                <button class="btn btn-secondary btn-sm" onclick="navTo('allotments',null)">+ Rooms</button>
+              </div>
+              <div id="activity-feed"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dash-right">
+          <!-- Featured Reminder Card (Video style) -->
+          <div class="card reminder-card">
+            <div class="card-header" style="padding:0;margin:0">
+              <div class="card-title">Reminders</div>
+              <span class="badge badge-teal">Next Up</span>
+            </div>
+            <div class="reminder-title-main" id="dash-next-appt-title">Clinical Review — Ward Rounds</div>
+            <div class="reminder-meta">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span id="dash-next-appt-time">09:00 AM · Routine Check-Up</span>
+            </div>
+            <button class="btn btn-primary reminder-cta" onclick="navTo('ai-assistant',null)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              Ask Mr.Care
+            </button>
+          </div>
+
+          <!-- Calendar -->
+          <div class="calendar-card">
+            <div class="cal-header">
+              <div class="cal-title" id="cal-title">July 2028</div>
+              <div class="cal-nav">
+                <button onclick="calNav(-1)" aria-label="Previous month">‹</button>
+                <button onclick="calNav(1)" aria-label="Next month">›</button>
+              </div>
+            </div>
+            <div class="cal-grid" id="cal-grid"></div>
+          </div>
+
+          <!-- Timeline -->
+          <div class="card" style="padding:18px 20px">
+            <div class="card-header" style="margin-bottom:10px;padding:0">
+              <div class="card-title">Today's Timeline</div>
+              <span class="badge badge-teal">July 20, 2028</span>
+            </div>
+            <div id="timeline-list"></div>
+          </div>
+
+          <!-- Shift Time Tracker Card (Video textured dark-teal card) -->
+          <div class="time-tracker-card">
+            <div class="tracker-head">
+              <span class="tracker-label">Clinical Shift Tracker</span>
+              <span class="tracker-pill" id="shift-timer-state">Live</span>
+            </div>
+            <div class="tracker-clock" id="shift-timer-clock">01:24:08</div>
+            <div class="tracker-sub">Active inpatient rounds &amp; triage log</div>
+            <div class="tracker-controls">
+              <button type="button" class="tracker-btn play" id="shift-timer-toggle" onclick="toggleShiftTimer()" title="Pause or resume shift timer" aria-label="Pause or resume shift timer">❚❚</button>
+              <button type="button" class="tracker-btn stop" id="shift-timer-reset" onclick="resetShiftTimer()" title="Reset shift timer" aria-label="Reset shift timer">■</button>
+              <button type="button" class="tracker-link" onclick="openNotificationsModal()">Alerts ↗</button>
+            </div>
+          </div>
+
+          <!-- Staff QR Badge -->
+          <div class="card qr-badge-card" style="padding:20px">
+            <div class="card-header" style="padding:0;margin:0">
+              <div class="card-title">Staff QR Badge</div>
+              <span class="badge badge-teal">Scan to Share</span>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:12px">
+              <div id="qr-code" style="width:160px;height:160px"></div>
+              <div style="font-size:12px;color:var(--slate-500);text-align:center" id="qr-label">Admin badge</div>
+              <button class="btn btn-secondary btn-sm" onclick="downloadQrCode()" style="width:100%;max-width:200px">Download Badge</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════
+         PAGE: APPOINTMENTS
+    ══════════════════════════════ -->
+    <div class="page" id="page-appointments">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Appointments</div>
+          <div class="page-sub">Manage bookings across clinic rooms, specialists and wards</div>
+        </div>
+        <div class="page-actions">
+          <div class="tabs" style="margin-bottom:0">
+            <button class="tab active" id="appt-view-table-btn" onclick="switchApptView('table',this)">Table</button>
+            <button class="tab" id="appt-view-board-btn" onclick="switchApptView('board',this)">Board</button>
+          </div>
+          <button class="btn btn-primary" onclick="openModal('add-appt-modal')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add Appointment
+          </button>
+        </div>
+      </div>
+
+      <div class="appt-toolbar">
+        <div class="tabs" style="margin-bottom:0">
+          <button class="tab active" onclick="filterAppts('all',this)">All <span id="appt-count-all" style="font-weight:500;color:var(--slate-400)">10</span></button>
+          <button class="tab" onclick="filterAppts('confirmed',this)">Confirmed <span id="appt-count-confirmed" style="font-weight:500;color:var(--slate-400)">7</span></button>
+          <button class="tab" onclick="filterAppts('pending',this)">Pending <span id="appt-count-pending" style="font-weight:500;color:var(--slate-400)">2</span></button>
+          <button class="tab" onclick="filterAppts('cancelled',this)">Cancelled <span id="appt-count-cancelled" style="font-weight:500;color:var(--slate-400)">1</span></button>
+        </div>
+
+        <div class="filter-bar" style="margin-bottom:0">
+          <input type="date" class="filter-input" value="2028-07-20">
+          <input type="text" class="filter-input" placeholder="Search patient or doctor..." id="appt-search" oninput="renderAppointments()" style="min-width:230px">
+          <select class="filter-input" onchange="filterAppts(this.value)" id="appt-status-filter">
+            <option value="all">All Status</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="pending">Pending</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card" id="appt-table-card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th><input type="checkbox" onchange="toggleAllCB(this)"></th>
+                <th>Patient Name ↕</th>
+                <th>Date ↕</th>
+                <th>Time</th>
+                <th>Doctor</th>
+                <th>Treatment</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="appt-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="kanban-board" id="appt-board" hidden></div>
+    </div>
+
+    <!-- ══════════════════════════════
+         PAGE: PATIENTS
+    ══════════════════════════════ -->
+    <div class="page" id="page-patients">
+      <div class="page-header">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <div class="page-title">Patients</div>
+            <div class="page-breadcrumb">Home / <span>Patients</span></div>
+          </div>
+          <button class="btn btn-primary" onclick="openModal('add-patient-modal')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add Patient
+          </button>
+        </div>
+      </div>
+
+      <div class="patients-layout">
+        <!-- Patient list -->
+        <div>
+          <div class="filter-bar" style="margin-bottom:16px">
+            <input type="text" class="filter-input" id="patient-search" placeholder="Search patients..." style="flex:1" oninput="filterPatientsByControls()">
+            <select class="filter-input" id="patient-status-filter" onchange="filterPatientsByControls()">
+              <option value="all">All Status</option>
+              <option value="Active">Active</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Patient</th>
+                    <th>ID</th>
+                    <th>Age / Gender</th>
+                    <th>Contact</th>
+                    <th>Insurance</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="patients-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Patient detail panel -->
+        <div class="patient-detail-panel" id="patient-detail-panel">
+          <div style="padding:40px;text-align:center;color:var(--slate-400)">
+            <div style="font-size:40px;margin-bottom:12px">👤</div>
+            <div style="font-size:14px;font-weight:600">Select a patient</div>
+            <div style="font-size:12px;margin-top:4px">Click a row to view patient details</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════
+         PAGE: DOCTORS
+    ══════════════════════════════ -->
+    <div class="page" id="page-doctors">
+      <div class="page-header">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <div class="page-title">Doctors</div>
+            <div class="page-breadcrumb">Home / <span>Doctors</span></div>
+          </div>
+          <button class="btn btn-primary" onclick="openModal('add-doctor-modal')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add Doctor
+          </button>
+        </div>
+      </div>
+
+      <div class="filter-bar" style="margin-bottom:16px">
+        <input type="text" class="filter-input" id="doc-search" placeholder="Search doctors..." style="flex:1;max-width:300px" oninput="renderDoctors()">
+        <select class="filter-input" id="doc-spec-filter" onchange="renderDoctors()"><option value="all">All Specialties</option><option value="General Medicine">General Medicine</option><option value="Cardiology">Cardiology</option><option value="Pediatrics">Pediatrics</option><option value="Orthopedics">Orthopedics</option><option value="Dermatology">Dermatology</option></select>
+        <select class="filter-input" id="doc-status-filter" onchange="renderDoctors()"><option value="all">All Status</option><option value="Available">Available</option><option value="Unavailable">Unavailable</option></select>
+      </div>
+
+      <div class="doctors-layout">
+        <div class="doc-cards" id="doc-cards"></div>
+        <div class="doc-detail-panel" id="doc-detail-panel">
+          <div style="padding:40px;text-align:center;color:var(--slate-400)">
+            <div style="font-size:40px;margin-bottom:12px">👨‍⚕️</div>
+            <div style="font-size:14px;font-weight:600">Select a doctor</div>
+            <div style="font-size:12px;margin-top:4px">Click a card to view doctor details</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════
+         PAGE: DEPARTMENTS
+    ══════════════════════════════ -->
+    <div class="page" id="page-departments">
+      <div class="page-header">
+        <div class="page-title">Departments</div>
+        <div class="page-breadcrumb">Home / <span>Departments</span></div>
+      </div>
+      <div class="dept-grid" id="dept-grid"></div>
+    </div>
+
+    <!-- ══════════════════════════════
+         PAGE: SCHEDULE
+    ══════════════════════════════ -->
+    <div class="page" id="page-schedule">
+      <div class="page-header">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <div class="page-title">Doctors' Schedule</div>
+            <div class="page-breadcrumb">Home / <span>Schedule</span></div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <span style="font-size:13px;color:var(--slate-500)" id="sched-week-label">Week of July 20–26, 2028</span>
+            <button class="btn btn-secondary btn-sm" onclick="shiftScheduleWeek(-1)">‹ Prev</button>
+            <button class="btn btn-secondary btn-sm" onclick="shiftScheduleWeek(1)">Next ›</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Doctor color legend -->
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px" id="sched-legend"></div>
+
+      <div class="card" style="overflow:auto">
+        <div class="schedule-grid" id="schedule-grid" style="min-width:700px"></div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════
+         PAGE: BILLING
+    ══════════════════════════════ -->
+    <div class="page" id="page-billing">
+      <div class="page-header">
+        <div class="page-title">Billing & Payments</div>
+        <div class="page-breadcrumb">Home / <span>Billing</span></div>
+      </div>
+
+      <div class="billing-stats">
+        <div class="billing-stat card" style="padding:18px">
+          <div class="micro">Total billed</div>
+          <div class="amount" id="bill-total">₹0</div>
+          <div class="lbl" id="bill-total-sub">—</div>
+        </div>
+        <div class="billing-stat card" style="padding:18px">
+          <div class="micro">Collected</div>
+          <div class="amount" id="bill-paid" style="color:var(--green)">₹0</div>
+          <div class="lbl" id="bill-paid-sub">—</div>
+        </div>
+        <div class="billing-stat card" style="padding:18px">
+          <div class="micro">Outstanding</div>
+          <div class="amount" id="bill-due" style="color:var(--orange)">₹0</div>
+          <div class="lbl" id="bill-due-sub">—</div>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <input type="text" class="filter-input" id="bill-search" placeholder="Search invoice, patient or doctor…" style="flex:1;max-width:300px" oninput="renderBilling()">
+        <select class="filter-input" id="bill-status" onchange="renderBilling()">
+          <option value="all">All statuses</option><option value="Paid">Paid</option><option value="Pending">Pending</option><option value="Overdue">Overdue</option>
+        </select>
+        <button class="btn btn-secondary btn-sm" onclick="resetBillingFilters()">Clear filters</button>
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Invoice #</th><th>Patient</th><th>Date</th><th>Treatment</th><th>Doctor</th><th>Amount</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="billing-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════
+         PAGE: INVENTORY
+    ══════════════════════════════ -->
+    <div class="page" id="page-inventory">
+      <div class="page-header">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <div class="page-title">Pharmacy / Inventory</div>
+            <div class="page-breadcrumb">Home / <span>Inventory</span></div>
+          </div>
+          <button class="btn btn-primary" onclick="openModal('add-inventory-modal')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add Item
+          </button>
+        </div>
+      </div>
+
+      <div class="inv-stats">
+        <div class="card inv-stat">
+          <div class="inv-ico" style="background:#D1FAE5">💊</div>
+          <div><div class="inv-value" id="inv-total">0</div><div class="inv-label">Medicines tracked</div></div>
+        </div>
+        <div class="card inv-stat">
+          <div class="inv-ico" style="background:#FEF3C7">⚠️</div>
+          <div><div class="inv-value" id="inv-low" style="color:var(--orange)">0</div><div class="inv-label">Low stock</div></div>
+        </div>
+        <div class="card inv-stat">
+          <div class="inv-ico" style="background:#FEE2E2">🚨</div>
+          <div><div class="inv-value" id="inv-critical" style="color:var(--red)">0</div><div class="inv-label">Critical stock</div></div>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <input type="text" class="filter-input" id="inv-search" placeholder="Search medicines…" style="flex:1;max-width:300px" oninput="renderInventory()">
+        <select class="filter-input" id="inv-category" onchange="renderInventory()">
+          <option value="all">All categories</option>
+        </select>
+        <select class="filter-input" id="inv-status" onchange="renderInventory()">
+          <option value="all">All statuses</option><option value="OK">OK</option><option value="LOW">Low</option><option value="CRITICAL">Critical</option>
+        </select>
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Medication</th><th>Category</th><th>Stock Level</th><th>Unit Price</th><th>Reorder Level</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="inventory-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════
+         PAGE: ROOM ALLOTMENTS (BED ALLOCATION)
+    ══════════════════════════════ -->
+    <div class="page" id="page-allotments">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Patient Room & Bed Allotment</div>
+          <div class="page-breadcrumb">Operations / <span>Inpatient Bed Management</span></div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center">
+          <button class="btn btn-secondary" onclick="fetchBackendAllotments()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+            Sync with Backend
+          </button>
+          <button class="btn btn-primary" onclick="openModal('add-allotment-modal')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+            Allot Room to Patient
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Stats Row -->
+      <div class="stat-grid" style="margin-bottom:20px">
+        <div class="stat-card">
+          <div class="icon-wrap teal"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/></svg></div>
+          <div>
+            <div class="val" id="stat-occupied-beds">3</div>
+            <div class="label">Admitted Patients</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="icon-wrap green"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+          <div>
+            <div class="val" id="stat-available-beds">15</div>
+            <div class="label">Available Beds</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="icon-wrap orange"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg></div>
+          <div>
+            <div class="val">9</div>
+            <div class="label">Total Rooms</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="icon-wrap cyan"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 14 14"/></svg></div>
+          <div>
+            <div class="val" style="color:var(--teal)">Online</div>
+            <div class="label">Backend SQLite</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filters Row -->
+      <div class="filter-bar">
+        <input type="text" class="filter-input" placeholder="🔍 Search patient, room, or ward..." id="allotment-search" oninput="renderAllotments()" style="flex:1;max-width:320px">
+        <select class="filter-input" id="ward-filter" onchange="renderAllotments()">
+          <option value="All">All Wards</option>
+          <option value="Post-Op Recovery">Post-Op Recovery</option>
+          <option value="Cardiology Wing">Cardiology Wing</option>
+          <option value="Pediatric Wing">Pediatric Wing</option>
+          <option value="General Ward A">General Ward A</option>
+          <option value="Emergency ICU">Emergency ICU</option>
+        </select>
+        <select class="filter-input" id="allotment-status-filter" onchange="renderAllotments()">
+          <option value="All">All Status</option>
+          <option value="Admitted">Admitted</option>
+          <option value="Discharged">Discharged</option>
+        </select>
+      </div>
+
+      <!-- Allotments Table -->
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Patient Details</th>
+                <th>Ward & Room</th>
+                <th>Bed #</th>
+                <th>Attending Doctor</th>
+                <th>Admitted Date</th>
+                <th>Expected Discharge</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="allotments-tbody">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════
+         PAGE: MESSAGES
+    ══════════════════════════════ -->
+    <div class="page" id="page-messages">
+      <div class="page-header">
+        <div class="page-title">Messages</div>
+        <div class="page-breadcrumb">Home / <span>Messages</span></div>
+      </div>
+      <div class="messages-layout">
+        <div class="msg-list">
+          <div class="msg-list-header">
+            <div class="msg-list-title">Inbox</div>
+            <input type="text" class="filter-input" placeholder="Search conversations…" style="width:100%;margin-top:8px" oninput="filterConversations(this.value)">
+          </div>
+          <div id="msg-list-items"></div>
+        </div>
+        <div class="chat-panel" id="chat-panel">
+          <div style="display:flex;flex:1;align-items:center;justify-content:center;color:var(--slate-400);font-size:13px">
+            Select a conversation to start chatting
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page" id="page-emergency">
+      <div class="page-header">
+        <div>
+          <div class="page-title" id="emergency-page-title">Emergency Alert</div>
+          <div class="page-sub" id="emergency-page-sub">Medical staff are notified when an alert is active.</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-secondary btn-sm" onclick="navTo('dashboard',null)">Dashboard</button>
+        </div>
+      </div>
+      <div id="emergency-page-body" style="display:flex;flex-direction:column;gap:16px"></div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════
+         PAGE: MR.CARE AI ASSISTANT
+    ═══════════════════════════════════════════ -->
+    <div class="page" id="page-ai-assistant">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Mr.Care AI Assistant</div>
+          <div class="page-breadcrumb">Home / <span>Mr.Care</span></div>
+        </div>
+        <div class="chibi-header-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="chibi-voice-toggle" onclick="toggleAiVoice()">🔊 Voice: On</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="ai-stop-voice-btn" onclick="stopAiSpeech()" hidden>⏹ Stop</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="clearAiChat()">🗑 Clear Chat</button>
+        </div>
+      </div>
+
+      <div class="chibi-ai-layout">
+        <!-- Left: Mr.Care animated character stage -->
+        <aside class="chibi-stage-card mrcare-stage" id="chibi-stage" data-state="idle">
+          <div class="chibi-stage-glow" aria-hidden="true"></div>
+          <div class="chibi-holo-card" aria-hidden="true">
+            <span class="chibi-holo-plus">+</span>
+            <span>MR.CARE</span>
+          </div>
+
+          <div class="chibi-speech-bubble" id="chibi-bubble">
+            Hello! I'm Mr.Care, your CARE OS clinical copilot 💙
+          </div>
+
+          <div class="mrcare-avatar-wrap" id="mrcare-avatar-wrap">
+            <div class="chibi-talk-ring" aria-hidden="true"></div>
+            <div class="mrcare-figure" id="mrcare-figure" role="img" aria-label="Mr.Care animated doctor character">
+              <div class="mrcare-body" id="mrcare-body"></div>
+              <div class="mrcare-head-wrap" id="mrcare-head-wrap"><div class="mrcare-head" id="mrcare-head"></div></div>
+            </div>
+          </div>
+
+          <div class="chibi-identity">
+            <div class="chibi-name">Mr.Care</div>
+            <div class="chibi-state-pill" id="chibi-state-pill">
+              <span class="chibi-state-dot" aria-hidden="true"></span>
+              <span id="chibi-state-label">Idle · Ready to help</span>
+            </div>
+            <!-- Gemini-style language option below the character -->
+            <div class="mrcare-lang-below">
+              <label class="mrcare-voice-lbl" for="mrcare-lang">Language</label>
+              <select class="mrcare-select" id="mrcare-lang" onchange="setAiLanguage(this.value)" aria-label="Assistant language"></select>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Right: Live chat workspace -->
+        <section class="chibi-chat-card">
+          <div class="chibi-chat-header">
+            <div class="chibi-chat-header-left">
+              <span class="chibi-mini-dot" aria-hidden="true"></span>
+              <div>
+                <h3>Live Assistant Chat</h3>
+                <p id="chibi-chat-sub">Mr.Care reads your messages and live CARE OS records</p>
+              </div>
+            </div>
+            <div class="chibi-chat-header-right">
+              <button type="button" class="chibi-tools-btn" id="ai-voice-tools-btn" onclick="toggleAiVoiceTools(this)" aria-expanded="false" aria-controls="ai-voice-tools" title="Voice and speed">⚙ Voice</button>
+              <span class="chibi-persist-badge" id="ai-chat-badge">Saved to CARE OS</span>
+            </div>
+          </div>
+
+          <div class="chibi-chat-tools" id="ai-voice-tools">
+            <div class="mrcare-tool">
+              <label class="mrcare-voice-lbl" for="mrcare-voice">Voice</label>
+              <select class="mrcare-select" id="mrcare-voice" onchange="setAiVoiceURI(this.value)" aria-label="Assistant voice"></select>
+            </div>
+            <div class="mrcare-tool mrcare-tool-rate">
+              <label class="mrcare-voice-lbl" for="mrcare-rate">Speed</label>
+              <input type="range" id="mrcare-rate" min="0.7" max="1.4" step="0.05" value="1" oninput="setAiVoiceRate(this.value)" aria-label="Speech speed">
+              <span class="mrcare-rate-val" id="mrcare-rate-val">1.0x</span>
+            </div>
+            <div class="mrcare-tool mrcare-tool-test">
+              <button type="button" class="mrcare-mini-btn" onclick="testAiVoice()">▶ Test voice</button>
+              <span class="mrcare-voice-status" id="mrcare-voice-status">Checking voices…</span>
+            </div>
+          </div>
+
+          <div class="chibi-messages" id="ai-messages" aria-live="polite" aria-label="Conversation with Mr.Care"></div>
+
+          <div class="chibi-quick-inline" aria-label="Suggested prompts">
+            <button type="button" class="chibi-chip" onclick="askAiPrompt('Show today appointments schedule')">📅 Appointments</button>
+            <button type="button" class="chibi-chip" onclick="askAiPrompt('List admitted patients')">🏥 Patients</button>
+            <button type="button" class="chibi-chip" onclick="askAiPrompt('Which doctors are available?')">🩺 Doctors</button>
+            <button type="button" class="chibi-chip" onclick="askAiPrompt('Show bed and room occupancy')">🛏️ Bed Status</button>
+            <button type="button" class="chibi-chip" onclick="askAiPrompt('Check pharmacy low stock')">💊 Low Stock</button>
+            <button type="button" class="chibi-chip" onclick="askAiPrompt('Show pending billing invoices')">💳 Billing</button>
+          </div>
+
+          <div class="chibi-composer">
+            <input type="file" id="mrcare-file" accept="image/png,image/jpeg,image/webp,application/pdf" hidden>
+            <div class="chibi-composer-box" id="chibi-composer-box">
+              <button class="chibi-attach-btn" id="ai-attach" type="button" onclick="document.getElementById('mrcare-file').click()" title="Upload a medical report for Mr.Care to explain" aria-label="Upload a medical report">＋</button>
+              <textarea class="chibi-input" id="ai-input" rows="1" placeholder="Ask Mr.Care about patients, beds, medicines, billing — or upload a report…" aria-label="Message Mr.Care" oninput="onAiInputChange(this)" onfocus="onAiInputFocus(true)" onblur="onAiInputFocus(false)" onkeydown="handleAiKey(event)"></textarea>
+              <button class="chibi-mic-btn" id="ai-mic" type="button" onclick="toggleAiMic()" title="Speak to Mr.Care" aria-label="Speak to Mr.Care" aria-pressed="false">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8"/></svg>
+              </button>
+              <button class="chibi-send-btn" id="ai-send" type="button" onclick="sendAiMessage()" title="Send message" aria-label="Send message">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+              </button>
+            </div>
+            <div class="chibi-composer-hint">Enter to send · Shift + Enter for a new line · Guidance, not a diagnosis</div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════
+         PAGE: OVERVIEW (3D ANIMATED SHOWCASE & WEBSITE DETAILS)
+    ═══════════════════════════════════════════ -->
+    <div class="page" id="page-overview">
+      <div class="hm-overview-shell" id="hmedical-home">
+        <!-- Ambient Cinematic Lighting & Backdrop Circles -->
+        <div class="hm-ambient" aria-hidden="true">
+          <div class="hm-glow hm-glow-navy"></div>
+          <div class="hm-glow hm-glow-cyan"></div>
+          <div class="hm-glow hm-glow-green"></div>
+          <div class="hm-ring hm-ring-1"></div>
+          <div class="hm-ring hm-ring-2"></div>
+          <div class="hm-ring hm-ring-3"></div>
+        </div>
+
+        <!-- Transparent search at the top bar -->
+        <div class="hm-overview-topbar">
+          <div class="hm-search-wrap">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" id="hm-search" class="hm-search" placeholder="Search patients, doctors, invoices, medicines…" autocomplete="off" aria-label="Search patients, doctors, invoices, medicines" oninput="runSearch(this.value,'hm-search-results')" onfocus="runSearch(this.value,'hm-search-results')">
+            <div class="search-results hm-search-results" id="hm-search-results"></div>
+          </div>
+        </div>
+
+        <!-- ═══ 3D ANATOMICAL HEART HERO STAGE ═══ -->
+        <section class="hm-hero" id="hm-hero">
+          <div class="hm-heart-aura" aria-hidden="true"></div>
+
+          <!-- Real Interactive 3D Anatomical Heart Stage -->
+          <div class="hm-heart-stage" id="hm-heart-stage">
+            <canvas id="hm-heart-canvas" aria-label="Interactive 3D anatomical human heart"></canvas>
+            <div class="hm-heart-fallback" id="hm-heart-fallback" hidden>
+              <div class="hm-heart-fallback-orb">
+                <svg width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#83D9E9" stroke-width="1.4">
+                  <path d="M12 21s-7-4.5-9-9.5C1.5 7.7 4.4 4.5 7.8 4.5c2 0 3.4 1.1 4.2 2.3.8-1.2 2.2-2.3 4.2-2.3 3.4 0 6.3 3.2 4.8 7-2 5-9 9.5-9 9.5z"/>
+                </svg>
+              </div>
+              <div style="font-size:12px;color:#A7B2BC">3D WebGL view is unavailable on this browser; showing fallback cardiac pulse preview.</div>
+            </div>
+          </div>
+
+          <!-- Left Introduction -->
+          <div class="hm-hero-intro">
+            <p class="hm-hero-desc">Advanced cardiology care to protect, treat, and strengthen your heart.</p>
+            <div class="hm-hero-subline">Your heart, our priority</div>
+            <button class="btn btn-secondary btn-sm hm-explore-btn" onclick="event.preventDefault();hmScrollTo('hm-features')">EXPLORE FEATURES →</button>
+          </div>
+
+          <!-- Oversized 3-Line Headline -->
+          <h1 class="hm-hero-title">
+            <span>Stronger</span>
+            <span>Hearts –</span>
+            <span>Longer Lives.</span>
+          </h1>
+
+          <!-- Floating Glass Card A: Blood Status -->
+          <div class="hm-glass-card hm-card-status" aria-label="Illustrative blood status telemetry">
+            <div class="hm-card-head">
+              <span class="hm-card-ico" aria-hidden="true">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+              </span>
+              <div>
+                <div class="hm-card-title">Blood Status</div>
+                <div class="hm-card-meta">100/70 · Illustrative</div>
+              </div>
+            </div>
+            <div class="hm-status-body" aria-hidden="true">
+              <div class="hm-status-axis">
+                <span>150</span>
+                <span>130</span>
+                <span>110</span>
+              </div>
+              <div class="hm-bars-wrap">
+                <span class="hm-bar" style="--h:42%"></span>
+                <span class="hm-bar" style="--h:68%"></span>
+                <span class="hm-bar" style="--h:52%"></span>
+                <span class="hm-bar" style="--h:88%"></span>
+                <span class="hm-bar" style="--h:60%"></span>
+                <span class="hm-bar" style="--h:94%"></span>
+                <span class="hm-bar" style="--h:72%"></span>
+                <span class="hm-bar" style="--h:48%"></span>
+                <span class="hm-bar" style="--h:80%"></span>
+                <span class="hm-bar" style="--h:58%"></span>
+                <span class="hm-bar" style="--h:76%"></span>
+                <span class="hm-bar" style="--h:50%"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Floating Glass Card B: Blood Count + Continuous ECG -->
+          <div class="hm-glass-card hm-card-ecg" aria-label="Illustrative blood count and ECG waveform">
+            <div class="hm-card-head">
+              <span class="hm-card-ico" aria-hidden="true">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              </span>
+              <div>
+                <div class="hm-card-title">Blood Count</div>
+                <div class="hm-card-meta">80-90 · Illustrative</div>
+              </div>
+            </div>
+            <div class="hm-ecg-row">
+              <canvas id="hm-ecg-canvas" aria-hidden="true"></canvas>
+              <div class="hm-ecg-num">
+                <strong>80</strong>
+                <span>/90</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Floating Glass Card C: Medical Scan Thumbnail -->
+          <div class="hm-card-scan-wrap">
+            <div class="hm-scan-caption">Excellence in diagnostics &amp; patient care</div>
+            <div class="hm-card-scan">
+              <div class="hm-scan-thumb">
+                <div class="hm-scan-line"></div>
+                <canvas id="hm-scan-mini" width="128" height="140" aria-hidden="true"></canvas>
+              </div>
+              <div class="hm-scan-info">
+                <strong>3D Cardiac Scan</strong>
+                <span>Real-time WebGL telemetry &amp; AI heart model</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ═══ WEBSITE & PLATFORM FEATURE DETAILS ═══ -->
+        <section class="hm-section" id="hm-features">
+          <div class="hm-section-head hm-reveal">
+            <div>
+              <span class="hm-eyebrow">Website Overview &amp; Features</span>
+              <h2 class="hm-section-title">Inside CARE OS AI</h2>
+            </div>
+            <p class="hm-section-sub">A unified clinical operating system combining interactive 3D cardiovascular visualization, frosted-glass hospital analytics, SQLite-backed records, and multilingual AI assistance.</p>
+          </div>
+          <div class="hm-grid-3">
+            <article class="hm-card hm-reveal">
+              <div class="hm-card-top">
+                <span class="hm-card-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 21s-7-4.5-9-9.5C1.5 7.7 4.4 4.5 7.8 4.5c2 0 3.4 1.1 4.2 2.3.8-1.2 2.2-2.3 4.2-2.3 3.4 0 6.3 3.2 4.8 7-2 5-9 9.5-9 9.5z"/></svg>
+                </span>
+                <span class="hm-card-badge">01 · 3D Visualization</span>
+              </div>
+              <h3>Interactive 3D Heart Engine</h3>
+              <p>Real-time Three.js WebGL anatomical heart model with crystalline translucent shaders, systolic-diastolic heartbeat animation, mouse parallax, and drag orbit.</p>
+              <div class="hm-card-foot">
+                <span>WebGL + GLSL Shaders</span>
+                <span class="hm-card-dot" aria-hidden="true"></span>
+              </div>
+            </article>
+            <article class="hm-card hm-reveal">
+              <div class="hm-card-top">
+                <span class="hm-card-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                </span>
+                <span class="hm-card-badge">02 · Live Telemetry</span>
+              </div>
+              <h3>Animated Clinical Cards</h3>
+              <p>Floating glassmorphism telemetry panels render illustrative Blood Status bar oscillations, continuous 60fps ECG waveforms, and synchronized 3D scan previews.</p>
+              <div class="hm-card-foot">
+                <span>60fps Canvas Telemetry</span>
+                <span class="hm-card-dot" aria-hidden="true"></span>
+              </div>
+            </article>
+            <article class="hm-card hm-reveal">
+              <div class="hm-card-top">
+                <span class="hm-card-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+                </span>
+                <span class="hm-card-badge">03 · Mr.Care</span>
+              </div>
+              <h3>Mr.Care Multilingual Copilot</h3>
+              <p>Mr.Care is a built-in AI clinical assistant with an animated character and natural voice. He queries live hospital records, summarizes patient status, reads medical reports, and replies in multiple languages.</p>
+              <div class="hm-card-foot">
+                <span>Character · Voice · Live Records</span>
+                <span class="hm-card-dot" aria-hidden="true"></span>
+              </div>
+            </article>
+            <article class="hm-card hm-reveal">
+              <div class="hm-card-top">
+                <span class="hm-card-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                </span>
+                <span class="hm-card-badge">04 · Clinical Ops</span>
+              </div>
+              <h3>Patients, Doctors &amp; Appointments</h3>
+              <p>Complete management of inpatient/outpatient registries, specialist rosters, OPD schedules, and appointment queues with instant global search.</p>
+              <div class="hm-card-foot">
+                <span>OPD &amp; Registry Sync</span>
+                <span class="hm-card-dot" aria-hidden="true"></span>
+              </div>
+            </article>
+            <article class="hm-card hm-reveal">
+              <div class="hm-card-top">
+                <span class="hm-card-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 7v11m0-4h18m0 4v-8a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2"/></svg>
+                </span>
+                <span class="hm-card-badge">05 · Facility &amp; Pharmacy</span>
+              </div>
+              <h3>Rooms, Beds &amp; Inventory</h3>
+              <p>Live ward and ICU bed occupancy tracking alongside pharmacy stock monitoring, batch expiry alerts, and automated billing &amp; invoice records.</p>
+              <div class="hm-card-foot">
+                <span>Ward &amp; Stock Control</span>
+                <span class="hm-card-dot" aria-hidden="true"></span>
+              </div>
+            </article>
+            <article class="hm-card hm-reveal">
+              <div class="hm-card-top">
+                <span class="hm-card-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+                </span>
+                <span class="hm-card-badge">06 · Architecture</span>
+              </div>
+              <h3>Frosted Glass UI &amp; Persistence</h3>
+              <p>Responsive frosted-glass workspace with light &amp; dark ocean-teal modes, smooth GSAP transitions, and local Python + SQLite persistence.</p>
+              <div class="hm-card-foot">
+                <span>SQLite Persistent Store</span>
+                <span class="hm-card-dot" aria-hidden="true"></span>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ═══ SYSTEM SPECIFICATIONS & ARCHITECTURE ═══ -->
+        <section class="hm-section hm-section-compact" id="hm-architecture">
+          <div class="hm-section-head hm-reveal">
+            <div>
+              <span class="hm-eyebrow">Platform Architecture</span>
+              <h2 class="hm-section-title">Designed for Speed, Clarity &amp; Depth</h2>
+            </div>
+            <p class="hm-section-sub">Every module in the sidebar connects to a unified local data store while keeping visual telemetry smooth and distraction-free.</p>
+          </div>
+          <div class="hm-grid-4">
+            <div class="hm-spec-card hm-reveal">
+              <div class="hm-spec-val">Three.js</div>
+              <div class="hm-spec-label">WebGL 3D Anatomy &amp; Custom Shaders</div>
+            </div>
+            <div class="hm-spec-card hm-reveal">
+              <div class="hm-spec-val">GSAP</div>
+              <div class="hm-spec-label">Hardware-Accelerated Motion &amp; Reveals</div>
+            </div>
+            <div class="hm-spec-card hm-reveal">
+              <div class="hm-spec-val">SQLite</div>
+              <div class="hm-spec-label">Persistent Local Clinical Database</div>
+            </div>
+            <div class="hm-spec-card hm-reveal">
+              <div class="hm-spec-val">10+</div>
+              <div class="hm-spec-label">Integrated Hospital Management Modules</div>
+            </div>
+          </div>
+          <div class="hm-module-strip hm-reveal">
+            <span class="hm-module-strip-label">Included Workspace Modules</span>
+            <div class="hm-module-pills">
+              <span class="hm-module-pill">Dashboard</span>
+              <span class="hm-module-pill">Overview 3D</span>
+              <span class="hm-module-pill">Appointments</span>
+              <span class="hm-module-pill">Patients</span>
+              <span class="hm-module-pill">Doctors</span>
+              <span class="hm-module-pill">Rooms &amp; Beds</span>
+              <span class="hm-module-pill">Pharmacy</span>
+              <span class="hm-module-pill">Billing</span>
+              <span class="hm-module-pill">Messages</span>
+              <span class="hm-module-pill">Mr.Care</span>
+              <span class="hm-module-pill">Emergency</span>
+            </div>
+          </div>
+          <div class="hm-overview-footnote hm-reveal">
+            3D Heart Model: "Realistic Human Heart" by neshallads (CC-BY-4.0) · Hero vital signs (Blood Status &amp; Blood Count) are illustrative demo animations.
+          </div>
+        </section>
+      </div>
+    </div>
+
+  </div><!-- .content -->
+</main><!-- .main -->
+</div><!-- #app -->
+
+<!-- ═══════════════════════════════════════════
+     FLOATING AI ASSISTANT LAUNCHER
+═══════════════════════════════════════════ -->
+<div class="ai-float-launcher">
+  <button type="button" class="ai-float-btn" onclick="navTo('ai-assistant',null)" title="Talk to Mr.Care" aria-label="Talk to Mr.Care">
+    <svg width="26" height="26" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <circle cx="32" cy="32" r="28" fill="rgba(255,255,255,0.16)"/>
+      <path d="M18 28c0-9 6.2-15 14-15s14 6 14 15c-2-3-5-4-9-4-4 0-6 2-10 2-3 0-6-1-9 2z" fill="#5C3422"/>
+      <circle cx="32" cy="31" r="11" fill="#FFE2CF"/>
+      <circle cx="27.5" cy="31" r="2.1" fill="#3B1E12"/>
+      <circle cx="36.5" cy="31" r="2.1" fill="#3B1E12"/>
+      <path d="M29 36.5c1.8 1.6 4.2 1.6 6 0" stroke="#C8645A" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M20 53c1-8 6-12 12-12s11 4 12 12" fill="#FFFFFF"/>
+      <path d="M27 41h10v12H27z" fill="#4FA8F0"/>
+    </svg>
+  </button>
+  <div class="ai-float-tooltip">Ask Mr.Care · Ready</div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SLIDE-OVER GLASS DETAIL DRAWER (VIDEO STYLE)
+═══════════════════════════════════════════ -->
+<div class="drawer-backdrop" id="glass-drawer-backdrop" onclick="closeGlassDrawer()"></div>
+<aside class="glass-drawer" id="glass-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+  <div class="drawer-head">
+    <div>
+      <div class="micro" id="drawer-eyebrow" style="margin-bottom:4px">Details</div>
+      <div class="modal-title" id="drawer-title" style="margin-bottom:0">—</div>
+      <div id="drawer-subtitle" style="font-size:12px;color:var(--slate-500);margin-top:3px"></div>
+    </div>
+    <button type="button" class="drawer-close" onclick="closeGlassDrawer()" aria-label="Close drawer">✕</button>
+  </div>
+  <div class="drawer-body" id="drawer-body"></div>
+  <div class="drawer-foot" id="drawer-foot"></div>
+</aside>
+
+<!-- ═══════════════════════════════════════════
+     MODALS
+═══════════════════════════════════════════ -->
+<div class="modal-overlay" id="add-appt-modal" onclick="if(event.target===this)closeModal('add-appt-modal')">
+  <div class="modal">
+    <div class="modal-title">➕ Add New Appointment</div>
+    <div class="form-group">
+      <label class="form-label">Patient Name</label>
+      <input class="form-control" id="appt-p-name" placeholder="Enter patient name">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Date &amp; Time</label>
+      <input type="datetime-local" class="form-control" id="appt-datetime" value="2028-07-20T09:00">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Doctor</label>
+      <select class="form-control" id="appt-doctor">
+        <option>Dr. Petra Winsburry — General Medicine</option>
+        <option>Dr. Olivia Martinez — Cardiology</option>
+        <option>Dr. Damian Sanchez — Pediatrics</option>
+        <option>Dr. Ameena Karim — Orthopedics</option>
+        <option>Dr. Chloe Harrington — Dermatology</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Treatment / Reason</label>
+      <input class="form-control" id="appt-treatment" placeholder="e.g. Routine Check-Up">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Status</label>
+      <select class="form-control" id="appt-status">
+        <option>Confirmed</option>
+        <option>Pending</option>
+        <option>Cancelled</option>
+      </select>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('add-appt-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitNewAppointment()">Save Appointment</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Add Room Allotment -->
+<div class="modal-overlay" id="add-allotment-modal" onclick="if(event.target===this)closeModal('add-allotment-modal')">
+  <div class="modal" style="max-width:540px">
+    <div class="modal-title">🛏️ Allot Room & Bed to Patient</div>
+    <div style="font-size:12px;color:var(--slate-500);margin-bottom:16px">Assign an inpatient bed and record admission details in the hospital SQLite database.</div>
+    <div class="form-group">
+      <label class="form-label">Patient Name</label>
+      <select class="form-control" id="modal-allot-patient" onchange="autoFillPatientData()">
+        <option value="Caren G. Simpson" data-id="301" data-cond="Asthma / Hypertension">Caren G. Simpson (ID: 301)</option>
+        <option value="Edgar Warrow" data-id="302" data-cond="Cardiac Arrhythmia">Edgar Warrow (ID: 302)</option>
+        <option value="Ocean Jane Lupre" data-id="303" data-cond="Pediatric Asthma">Ocean Jane Lupre (ID: 303)</option>
+        <option value="Shane Riddick" data-id="304" data-cond="Skin Allergy Flare-up">Shane Riddick (ID: 304)</option>
+        <option value="Queen Lawnston" data-id="305" data-cond="Hypertension / Diabetes">Queen Lawnston (ID: 305)</option>
+      </select>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="form-group">
+        <label class="form-label">Ward / Unit</label>
+        <select class="form-control" id="modal-allot-ward" onchange="updateRoomOptions()">
+          <option value="Post-Op Recovery">Post-Op Recovery</option>
+          <option value="Cardiology Wing">Cardiology Wing</option>
+          <option value="Pediatric Wing">Pediatric Wing</option>
+          <option value="General Ward A">General Ward A</option>
+          <option value="Emergency ICU">Emergency ICU</option>
+          <option value="Deluxe VIP Suite">Deluxe VIP Suite</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Room & Bed #</label>
+        <select class="form-control" id="modal-allot-room">
+          <option value="205|Bed-A">Room 205 (Bed-A)</option>
+          <option value="201|Bed-A">Room 201 (Bed-A)</option>
+          <option value="201|Bed-B">Room 201 (Bed-B)</option>
+          <option value="101|Bed-A">Room 101 (Bed-A)</option>
+          <option value="101|Bed-B">Room 101 (Bed-B)</option>
+          <option value="108|Bed-A">Room 108 (ICU Bed-A)</option>
+          <option value="401|Bed-VIP">Room 401 (Deluxe Suite)</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="form-group">
+        <label class="form-label">Admission Date</label>
+        <input type="date" class="form-control" id="modal-allot-date" value="2028-07-20">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Expected Discharge</label>
+        <input type="date" class="form-control" id="modal-allot-exp" value="2028-07-26">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Attending Doctor</label>
+      <select class="form-control" id="modal-allot-doctor">
+        <option>Dr. Petra Winsburry — General Medicine</option>
+        <option>Dr. Olivia Martinez — Cardiology</option>
+        <option>Dr. Damian Sanchez — Pediatrics</option>
+        <option>Dr. Ameena Karim — Orthopedics</option>
+        <option>Dr. Chloe Harrington — Dermatology</option>
+        <option>Dr. Samuel Thompson — Cardiology</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Clinical Indication / Reason</label>
+      <input type="text" class="form-control" id="modal-allot-condition" value="Post-operative care and telemetry monitoring">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('add-allotment-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitNewAllotment()">Confirm Allotment & Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Add Patient -->
+<div class="modal-overlay" id="add-patient-modal" onclick="if(event.target===this)closeModal('add-patient-modal')">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-title" id="add-patient-title">👤 Register New Patient</div>
+    <div class="form-group"><label class="form-label">Full Name</label><input class="form-control" id="new-p-name" placeholder="e.g. Sarah Jenkins"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="form-group"><label class="form-label">Date of Birth</label><input type="date" class="form-control" id="new-p-dob" value="1995-04-12"></div>
+      <div class="form-group"><label class="form-label">Gender</label><select class="form-control" id="new-p-gender"><option>Female</option><option>Male</option><option>Other</option></select></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="form-group"><label class="form-label">Phone</label><input class="form-control" id="new-p-phone" placeholder="+1 555-019-2834"></div>
+      <div class="form-group"><label class="form-label">Membership Tier</label><select class="form-control" id="new-p-mem"><option>Blue Member</option><option>Silver Member</option><option>Gold Member</option><option>Platinum Member</option></select></div>
+    </div>
+    <div class="form-group"><label class="form-label">Primary Conditions</label><input class="form-control" id="new-p-cond" placeholder="e.g. Mild Asthma, Seasonal Allergies"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('add-patient-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitNewPatient()">Register Patient</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Add Doctor -->
+<div class="modal-overlay" id="add-doctor-modal" onclick="if(event.target===this)closeModal('add-doctor-modal')">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-title">👨‍⚕️ Add New Physician</div>
+    <div class="form-group"><label class="form-label">Doctor Name</label><input class="form-control" id="new-d-name" placeholder="e.g. Dr. Arthur Vance"></div>
+    <div class="form-group"><label class="form-label">Department / Specialty</label><select class="form-control" id="new-d-spec"><option>General Medicine</option><option>Cardiology</option><option>Pediatrics</option><option>Orthopedics</option><option>Dermatology</option><option>Neurology</option></select></div>
+    <div class="form-group"><label class="form-label">Duty Shift Hours</label><input class="form-control" id="new-d-hours" value="09:00–02:00 PM"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('add-doctor-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitNewDoctor()">Save Physician</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Add Inventory -->
+<div class="modal-overlay" id="add-inventory-modal" onclick="if(event.target===this)closeModal('add-inventory-modal')">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-title">💊 Add Pharmacy Stock Item</div>
+    <div class="form-group"><label class="form-label">Medication Name</label><input class="form-control" id="new-inv-name" placeholder="e.g. Omeprazole 20mg"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="form-group"><label class="form-label">Category</label><input class="form-control" id="new-inv-cat" placeholder="Gastrointestinal"></div>
+      <div class="form-group"><label class="form-label">Quantity</label><input type="number" class="form-control" id="new-inv-qty" value="100"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('add-inventory-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitNewInventory()">Add Medication</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Notifications -->
+<div class="modal-overlay" id="notifications-modal" onclick="if(event.target===this)closeModal('notifications-modal')">
+  <div class="modal" style="max-width:540px">
+    <div class="modal-head">
+      <div class="modal-title">Notifications</div>
+      <div class="micro" id="notif-summary">—</div>
+    </div>
+    <div class="notif-list" id="notif-list"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary btn-sm" onclick="refreshNotifications(true);renderNotificationList()">Refresh now</button>
+      <button class="btn btn-secondary btn-sm" onclick="markAllNotificationsRead()">Mark all as read</button>
+      <button class="btn btn-primary btn-sm" onclick="closeModal('notifications-modal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Invoice -->
+<div class="modal-overlay" id="invoice-modal" onclick="if(event.target===this)closeModal('invoice-modal')">
+  <div class="modal" style="max-width:560px">
+    <div id="invoice-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary btn-sm" onclick="closeModal('invoice-modal')">Close</button>
+      <button class="btn btn-primary btn-sm" onclick="printInvoice()">Print / Save PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Department -->
+<div class="modal-overlay" id="department-modal" onclick="if(event.target===this)closeModal('department-modal')">
+  <div class="modal" style="max-width:460px">
+    <div class="modal-title" id="department-title">Department</div>
+    <div id="department-body" style="margin-top:12px"></div>
+    <div class="modal-footer"><button class="btn btn-primary btn-sm" onclick="closeModal('department-modal')">Close</button></div>
+  </div>
+</div>
+
+<!-- Modal: Register -->
+<div class="modal-overlay" id="register-modal" onclick="if(event.target===this)closeModal('register-modal')">
+  <div class="modal" style="max-width:440px">
+    <div class="modal-title">📝 Register Administrator</div>
+    <div style="font-size:12px;color:var(--slate-500);margin-bottom:16px">Create your CARE OS administrator account.</div>
+    <div class="form-group"><label class="form-label">Full Name</label><input class="form-control" id="reg-name" placeholder="e.g. Srinith" required></div>
+    <div class="form-group"><label class="form-label">Email Address</label><input class="form-control" id="reg-email" type="email" placeholder="e.g. srinithcm@gmail.com" required></div>
+    <div class="form-group"><label class="form-label">Role</label><input class="form-control" id="reg-role" placeholder="e.g. Hospital Administrator" value="Hospital Administrator"></div>
+    <div class="form-group"><label class="form-label">Password</label><input class="form-control" id="reg-password" type="password" placeholder="At least 4 characters" required></div>
+    <div class="form-group"><label class="form-label">Confirm Password</label><input class="form-control" id="reg-password-confirm" type="password" placeholder="Confirm your password" required></div>
+    <div class="reg-error" id="reg-error" role="alert" style="display:none;margin-top:10px;padding:9px 12px;border-radius:14px;background:#FEF2F2;border:1px solid #FECACA;color:#B42318;font-size:11.5px;line-height:1.45"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('register-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitRegistration()">Create Account</button>
+    </div>
+  </div>
+</div>
+
+<!-- Signed out screen -->
+
+
+<!-- Modal: Settings -->
+<div class="modal-overlay" id="settings-modal" onclick="if(event.target===this)closeModal('settings-modal')">
+  <div class="modal" style="max-width:440px">
+    <div class="modal-title">⚙️ CARE OS AI Settings</div>
+    <div class="form-group"><label class="form-label">Hospital Name</label><input class="form-control" value="CARE OS AI · WellNest Health System" readonly></div>
+    <div class="form-group"><label class="form-label">Signed-in administrator</label><input class="form-control" id="settings-admin" value="—" readonly></div>
+    <div class="form-group"><label class="form-label">Session</label><input class="form-control" id="settings-session" value="—" readonly></div>
+    <div class="form-group"><label class="form-label">Backend API endpoint</label><input class="form-control" id="settings-endpoint" value="—" readonly></div>
+    <div class="form-group"><label class="form-label">Data store</label><input class="form-control" id="settings-store" value="—" readonly></div>
+    <div class="form-group"><label class="form-label">Clinical intelligence engine</label><input class="form-control" value="Mr.Care · Character, Voice &amp; Live Records v2.0" readonly></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('settings-modal')">Close</button>
+      <button class="btn btn-primary" onclick="closeModal('settings-modal');signOut()">Log out</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/app.js" defer></script>
+<script src="js/ai-assistant.js" defer></script>
+<script src="assets/vendor/qrcode.min.js" defer></script>
+<script type="module" src="js/hmedical-heart3d.js"></script>
+<script src="js/hmedical-home.js" defer></script>
+
+</body>
+</html>

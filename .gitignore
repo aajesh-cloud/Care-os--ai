@@ -1,0 +1,25 @@
+# Database files (generated, not for version control)
+care_os.sqlite3
+care_os.sqlite3-shm
+care_os.sqlite3-wal
+
+# Environment files with secrets
+.env
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
